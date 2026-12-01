@@ -11,11 +11,11 @@ class EventStack
 {
 public:
     EventStack();
-    ~EventStack();
     void push(const string &description);
     void pop();
     bool isEmpty() const;
     void printEvents() const;
+    ~EventStack();
 
 private:
     EventStackNode *top;

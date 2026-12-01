@@ -16,14 +16,6 @@ public:
 
 EventStack::EventStack() : top(nullptr) {}
 
-EventStack::~EventStack()
-{
-    while (!isEmpty())
-    {
-        pop();
-    }
-}
-
 void EventStack::push(const string &description)
 {
     EventStackNode *newNode = new EventStackNode(description);
@@ -54,5 +46,13 @@ void EventStack::printEvents() const
     {
         cout << "Description: " << current->eventDescription << endl;
         current = current->next;
+    }
+}
+
+EventStack::~EventStack()
+{
+    while (!isEmpty())
+    {
+        pop();
     }
 }

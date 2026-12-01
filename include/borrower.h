@@ -12,12 +12,9 @@ private:
     string name;
 
 public:
-    Borrower(int id, string name);
+    Borrower(int id, const string &name);
     int getBorrowerID() const;
-    string getName() const;
-    void setBorrowerID(int id);
-    void setName(string name);
-    ~Borrower();
+    const string &getName() const;
 };
 
 #endif

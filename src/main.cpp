@@ -1,9 +1,10 @@
 #include <iostream>
+#include <sstream>
 #include <string>
+
 #include "book.h"
 #include "book_list.h"
 #include "borrower.h"
-#include "borrower_queue.h"
 #include "borrowers_list.h"
 #include "events_stack.h"
 
@@ -12,7 +13,6 @@ using namespace std;
 int main()
 {
     EventStack eventStack;
-    BorrowerQueue borrowerQueue;
     BorrowerList borrowerList;
     BookList bookList;
 
@@ -95,52 +95,48 @@ int main()
         {
             cout << "Enter Book ID to rent: ";
             int rentBookID;
-            bool bookExists;
+            Book *book;
             do
             {
                 cin >> rentBookID;
-                bookExists = bookList.findBook(rentBookID) != nullptr;
-                if (rentBookID <= 0 || !bookExists)
+                book = bookList.findBook(rentBookID);
+                if (rentBookID <= 0 || book == nullptr)
                 {
                     cout << "Invalid Book ID. Please enter a valid Book ID: ";
                 }
-            } while (rentBookID <= 0 || !bookExists);
+            } while (rentBookID <= 0 || book == nullptr);
+
+            cout << "Enter Borrower ID: ";
+            int borrowerID;
+            Borrower *borrower;
+            do
+            {
+                cin >> borrowerID;
+                borrower = borrowerList.findBorrower(borrowerID);
+                if (borrowerID <= 0 || borrower == nullptr)
+                {
+                    cout << "Invalid Borrower ID. Please enter a valid Borrower ID: ";
+                }
+            } while (borrowerID <= 0 || borrower == nullptr);
 
             if (bookList.isBookAvailable(rentBookID))
             {
-                cout << "Enter Borrower ID: ";
-                int borrowerID;
-                Borrower *borrower;
-                do
-                {
-                    cin >> borrowerID;
-                    borrower = borrowerList.findBorrower(borrowerID);
-                    if (borrowerID <= 0 || borrower == nullptr)
-                    {
-                        cout << "Invalid Borrower ID. Please enter a valid Borrower ID: ";
-                    }
-                } while (borrowerID <= 0 || borrower == nullptr);
                 bookList.rentBook(rentBookID, borrower);
-                eventStack.push("Book " + bookList.findBook(rentBookID)->getTitle() + "(" + to_string(rentBookID) + ")" + " rented by " + borrower->getName() + "(" + to_string(borrowerID) + ")");
+                ostringstream event;
+                event << "Book " << book->getTitle() << "(" << rentBookID
+                      << ") rented by " << borrower->getName() << "(" << borrowerID << ")";
+                eventStack.push(event.str());
                 cout << "Book rented successfully." << endl;
             }
             else
             {
                 cout << "Book is not available for rent, but you can join the waiting list." << endl;
-                cout << "Enter Borrower ID: ";
-                int borrowerID;
-                Borrower *borrower;
-                do
-                {
-                    cin >> borrowerID;
-                    borrower = borrowerList.findBorrower(borrowerID);
-                    if (borrowerID <= 0 && borrower == nullptr)
-                    {
-                        cout << "Invalid Borrower ID. Please enter a valid Borrower ID: ";
-                    }
-                } while (borrowerID <= 0 || borrower == nullptr);
                 bookList.rentBook(rentBookID, borrower);
-                eventStack.push("Borrower " + borrower->getName() + "(" + to_string(borrowerID) + ")" + " added to waiting list for Book " + bookList.findBook(rentBookID)->getTitle() + "(" + to_string(rentBookID) + ")");
+                ostringstream event;
+                event << "Borrower " << borrower->getName() << "(" << borrowerID
+                      << ") added to waiting list for Book " << book->getTitle()
+                      << "(" << rentBookID << ")";
+                eventStack.push(event.str());
                 cout << "Borrower added to waiting list successfully." << endl;
             }
             break;
@@ -166,12 +162,19 @@ int main()
             else
             {
                 bookList.returnBook(returnBookID);
-                eventStack.push("Book " + bookForReturn->getTitle() + "(" + to_string(returnBookID) + ")" + " returned");
+                ostringstream event;
+                event << "Book " << bookForReturn->getTitle() << "(" << returnBookID << ") returned";
+                eventStack.push(event.str());
                 cout << "Book returned successfully." << endl;
                 int newBorrowerID = bookList.getCurrentBorrowerID(returnBookID);
                 if (newBorrowerID != -1)
                 {
-                    eventStack.push("Book " + bookForReturn->getTitle() + "(" + to_string(returnBookID) + ")" + " rented by Borrower " + borrowerList.findBorrower(newBorrowerID)->getName() + "(" + to_string(newBorrowerID) + ")");
+                    Borrower *nextBorrower = borrowerList.findBorrower(newBorrowerID);
+                    ostringstream nextEvent;
+                    nextEvent << "Book " << bookForReturn->getTitle() << "(" << returnBookID
+                              << ") rented by Borrower " << nextBorrower->getName()
+                              << "(" << newBorrowerID << ")";
+                    eventStack.push(nextEvent.str());
                     cout << "Book rented to next borrower in waiting list: Borrower ID " << newBorrowerID << endl;
                 }
             }

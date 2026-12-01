@@ -10,16 +10,16 @@ class BookList
 public:
     BookList();
     void addBook(Book *book);
-    void rentBook(int bookID, Borrower *borrower);
-    void returnBook(int bookID);
     Book *findBook(int bookID);
     bool removeBook(int bookID);
+    void rentBook(int bookID, Borrower *borrower);
+    void returnBook(int bookID);
+    bool isBookAvailable(int bookID) const;
+    int getCurrentBorrowerID(int bookID) const;
     void sortBooksByID();
     bool isEmpty() const;
-    bool isBookAvailable(int bookID) const;
     void printBooks() const;
     void printWaitingList(int bookID) const;
-    int getCurrentBorrowerID(int bookID) const;
     ~BookList();
 
 private:

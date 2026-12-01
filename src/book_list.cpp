@@ -4,33 +4,30 @@
 #include "borrower.h"
 #include "borrower_queue.h"
 #include <iostream>
-#include <utility>
-
 using namespace std;
 
 class BookListNode
 {
-public:
-    Book *book;
-    BookListNode *next;
-    Borrower *borrower;
-    BorrowerQueue *borrowerQueue;
+  public:
+    Book* book;
+    BookListNode* next;
+    Borrower* borrower;
+    BorrowerQueue borrowerQueue;
 
-    explicit BookListNode(Book *book)
-        : book(book), next(nullptr), borrower(nullptr), borrowerQueue(new BorrowerQueue()) {}
+    explicit BookListNode(Book* book) : book(book), next(nullptr), borrower(nullptr), borrowerQueue() {}
 };
 
 BookList::BookList() : head(nullptr) {}
 
-void BookList::addBook(Book *book)
+void BookList::addBook(Book* book)
 {
-    BookListNode *newNode = new BookListNode(book);
+    BookListNode* newNode = new BookListNode(book);
     if (head == nullptr)
     {
         head = newNode;
         return;
     }
-    BookListNode *temp = head;
+    BookListNode* temp = head;
     while (temp->next != nullptr)
     {
         temp = temp->next;
@@ -38,73 +35,9 @@ void BookList::addBook(Book *book)
     temp->next = newNode;
 }
 
-void BookList::rentBook(int bookID, Borrower *borrower)
+Book* BookList::findBook(int bookID)
 {
-    BookListNode *temp = head;
-    while (temp != nullptr)
-    {
-        if (temp->book->getBookID() == bookID)
-        {
-            if (temp->borrower == nullptr)
-            {
-                temp->borrower = borrower;
-            }
-            else
-            {
-                temp->borrowerQueue->enqueue(borrower);
-            }
-            return;
-        }
-        temp = temp->next;
-    }
-}
-
-void BookList::returnBook(int bookID)
-{
-    BookListNode *temp = head;
-    while (temp != nullptr)
-    {
-        if (temp->book->getBookID() == bookID)
-        {
-            if (temp->borrowerQueue->isEmpty())
-            {
-                temp->borrower = nullptr;
-            }
-            else
-            {
-                Borrower *nextBorrower = temp->borrowerQueue->dequeue();
-                temp->borrower = nextBorrower;
-            }
-            return;
-        }
-        temp = temp->next;
-    }
-}
-
-int BookList::getCurrentBorrowerID(int bookID) const
-{
-    BookListNode *temp = head;
-    while (temp != nullptr)
-    {
-        if (temp->book->getBookID() == bookID)
-        {
-            if (temp->borrower != nullptr)
-            {
-                return temp->borrower->getBorrowerID();
-            }
-            else
-            {
-                return -1;
-            }
-        }
-        temp = temp->next;
-    }
-    return -2;
-}
-
-Book *BookList::findBook(int bookID)
-{
-    BookListNode *temp = head;
+    BookListNode* temp = head;
     while (temp != nullptr)
     {
         if (temp->book->getBookID() == bookID)
@@ -124,17 +57,17 @@ bool BookList::removeBook(int bookID)
     }
     if (head->book->getBookID() == bookID)
     {
-        BookListNode *temp = head;
+        BookListNode* temp = head;
         head = head->next;
         delete temp;
         return true;
     }
-    BookListNode *current = head;
+    BookListNode* current = head;
     while (current->next != nullptr)
     {
         if (current->next->book->getBookID() == bookID)
         {
-            BookListNode *temp = current->next;
+            BookListNode* temp = current->next;
             current->next = current->next->next;
             delete temp;
             return true;
@@ -144,41 +77,51 @@ bool BookList::removeBook(int bookID)
     return false;
 }
 
-
-
-void BookList::sortBooksByID()
+void BookList::rentBook(int bookID, Borrower* borrower)
 {
-    if (head == nullptr || head->next == nullptr)
+    BookListNode* temp = head;
+    while (temp != nullptr)
     {
-        return;
-    }
-    bool swapped;
-    do
-    {
-        swapped = false;
-        BookListNode *current = head;
-        while (current->next != nullptr)
+        if (temp->book->getBookID() == bookID)
         {
-            if (current->book->getBookID() > current->next->book->getBookID())
+            if (temp->borrower == nullptr)
             {
-                BookListNode *temp = current;
-                current = current->next;
-                current->next = temp;
-                swapped = true;
+                temp->borrower = borrower;
             }
-            current = current->next;
+            else
+            {
+                temp->borrowerQueue.enqueue(borrower);
+            }
+            return;
         }
-    } while (swapped);
+        temp = temp->next;
+    }
 }
 
-bool BookList::isEmpty() const
+void BookList::returnBook(int bookID)
 {
-    return head == nullptr;
+    BookListNode* temp = head;
+    while (temp != nullptr)
+    {
+        if (temp->book->getBookID() == bookID)
+        {
+            if (temp->borrowerQueue.isEmpty())
+            {
+                temp->borrower = nullptr;
+            }
+            else
+            {
+                temp->borrower = temp->borrowerQueue.dequeue();
+            }
+            return;
+        }
+        temp = temp->next;
+    }
 }
 
 bool BookList::isBookAvailable(int bookID) const
 {
-    BookListNode *temp = head;
+    BookListNode* temp = head;
     while (temp != nullptr)
     {
         if (temp->book->getBookID() == bookID)
@@ -190,13 +133,73 @@ bool BookList::isBookAvailable(int bookID) const
     return false;
 }
 
-void BookList::printBooks() const
+int BookList::getCurrentBorrowerID(int bookID) const
 {
-    BookListNode *temp = head;
+    BookListNode* temp = head;
     while (temp != nullptr)
     {
-        cout << "Book ID: " << temp->book->getBookID()
-                  << ", Title: " << temp->book->getTitle();
+        if (temp->book->getBookID() == bookID)
+        {
+            if (temp->borrower != nullptr)
+            {
+                return temp->borrower->getBorrowerID();
+            }
+            return -1;
+        }
+        temp = temp->next;
+    }
+    return -2;
+}
+
+void BookList::sortBooksByID()
+{
+    if (head == nullptr || head->next == nullptr)
+    {
+        return;
+    }
+
+    bool swapped;
+    do
+    {
+        swapped = false;
+        BookListNode* previous = nullptr;
+        BookListNode* current = head;
+
+        while (current->next != nullptr)
+        {
+            BookListNode* next = current->next;
+            if (current->book->getBookID() > next->book->getBookID())
+            {
+                current->next = next->next;
+                next->next = current;
+                if (previous == nullptr)
+                {
+                    head = next;
+                }
+                else
+                {
+                    previous->next = next;
+                }
+                previous = next;
+                swapped = true;
+            }
+            else
+            {
+                previous = current;
+                current = next;
+            }
+        }
+    } while (swapped);
+}
+
+bool BookList::isEmpty() const { return head == nullptr; }
+
+void BookList::printBooks() const
+{
+    BookListNode* temp = head;
+    while (temp != nullptr)
+    {
+        cout << "Book ID: " << temp->book->getBookID() << ", Title: " << temp->book->getTitle();
         if (temp->borrower != nullptr)
         {
             cout << ", Borrowed by: " << temp->borrower->getName();
@@ -212,19 +215,19 @@ void BookList::printBooks() const
 
 void BookList::printWaitingList(int bookID) const
 {
-    BookListNode *temp = head;
+    BookListNode* temp = head;
     while (temp != nullptr)
     {
         if (temp->book->getBookID() == bookID)
         {
-            if (temp->borrowerQueue->isEmpty())
+            if (temp->borrowerQueue.isEmpty())
             {
                 cout << "No borrowers in the waiting list for Book ID: " << bookID << endl;
             }
             else
             {
                 cout << "Waiting list for Book ID: " << bookID << endl;
-                temp->borrowerQueue->printQueue();
+                temp->borrowerQueue.printQueue();
             }
             return;
         }
@@ -237,7 +240,7 @@ BookList::~BookList()
 {
     while (!isEmpty())
     {
-        BookListNode *next = head->next;
+        BookListNode* next = head->next;
         delete head;
         head = next;
     }

@@ -12,12 +12,9 @@ private:
     string title;
 
 public:
-    Book(int id, string title);
+    Book(int id, const string &title);
     int getBookID() const;
-    string getTitle() const;
-    void setBookID(int id);
-    void setTitle(string title);
-    ~Book();
+    const string &getTitle() const;
 };
 
 #endif
