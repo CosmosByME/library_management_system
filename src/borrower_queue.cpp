@@ -1,4 +1,8 @@
 #include "borrower_queue.h"
+#include "borrower.h"
+#include <iostream>
+
+using namespace std;
 
 class BorrowerQueueNode
 {
@@ -44,6 +48,17 @@ bool BorrowerQueue::isEmpty() const
 {
     return front == nullptr;
 }
+
+void BorrowerQueue::printQueue() const
+{
+    BorrowerQueueNode *current = front;
+    while (current != nullptr)
+    {
+        cout << "Borrower ID: " << current->borrower->getBorrowerID() << ", Name: " << current->borrower->getName() << endl;
+        current = current->next;
+    }
+}
+
 
 BorrowerQueue::~BorrowerQueue()
 {

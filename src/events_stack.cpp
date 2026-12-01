@@ -7,12 +7,11 @@ using namespace std;
 class EventStackNode
 {
 public:
-    time_t eventTime;
     string eventDescription;
     EventStackNode *next;
 
-    EventStackNode(time_t time, const string &description)
-        : eventTime(time), eventDescription(description), next(nullptr) {}
+    EventStackNode(const string &description)
+        : eventDescription(description), next(nullptr) {}
 };
 
 EventStack::EventStack() : top(nullptr) {}
@@ -25,9 +24,9 @@ EventStack::~EventStack()
     }
 }
 
-void EventStack::push(time_t time, const string &description)
+void EventStack::push(const string &description)
 {
-    EventStackNode *newNode = new EventStackNode(time, description);
+    EventStackNode *newNode = new EventStackNode(description);
     newNode->next = top;
     top = newNode;
 }
@@ -53,8 +52,7 @@ void EventStack::printEvents() const
     EventStackNode *current = top;
     while (current != nullptr)
     {
-        cout << "Event Time: " << ctime(&current->eventTime)
-             << "Description: " << current->eventDescription << endl;
+        cout << "Description: " << current->eventDescription << endl;
         current = current->next;
     }
 }

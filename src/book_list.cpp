@@ -116,18 +116,18 @@ Book *BookList::findBook(int bookID)
     return nullptr;
 }
 
-void BookList::removeBook(int bookID)
+bool BookList::removeBook(int bookID)
 {
     if (head == nullptr)
     {
-        return;
+        return false;
     }
     if (head->book->getBookID() == bookID)
     {
         BookListNode *temp = head;
         head = head->next;
         delete temp;
-        return;
+        return true;
     }
     BookListNode *current = head;
     while (current->next != nullptr)
@@ -137,11 +137,14 @@ void BookList::removeBook(int bookID)
             BookListNode *temp = current->next;
             current->next = current->next->next;
             delete temp;
-            return;
+            return true;
         }
         current = current->next;
     }
+    return false;
 }
+
+
 
 void BookList::sortBooksByID()
 {
@@ -158,7 +161,9 @@ void BookList::sortBooksByID()
         {
             if (current->book->getBookID() > current->next->book->getBookID())
             {
-                swap(current->book, current->next->book);
+                BookListNode *temp = current;
+                current = current->next;
+                current->next = temp;
                 swapped = true;
             }
             current = current->next;
@@ -203,6 +208,29 @@ void BookList::printBooks() const
         cout << endl;
         temp = temp->next;
     }
+}
+
+void BookList::printWaitingList(int bookID) const
+{
+    BookListNode *temp = head;
+    while (temp != nullptr)
+    {
+        if (temp->book->getBookID() == bookID)
+        {
+            if (temp->borrowerQueue->isEmpty())
+            {
+                cout << "No borrowers in the waiting list for Book ID: " << bookID << endl;
+            }
+            else
+            {
+                cout << "Waiting list for Book ID: " << bookID << endl;
+                temp->borrowerQueue->printQueue();
+            }
+            return;
+        }
+        temp = temp->next;
+    }
+    cout << "Book ID: " << bookID << " not found." << endl;
 }
 
 BookList::~BookList()
